@@ -13,6 +13,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.healthcare_workspace_lookup : (
+        can(regex("^[a-z0-9]{1,24}$", v.name))
+      )
+    ])
+    error_message = "must be between 1 and 24 characters long and can contain only lowercase letters or numbers"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.healthcare_workspace_lookup : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -34,6 +42,13 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.healthcare_workspace_lookup : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
 }
 
